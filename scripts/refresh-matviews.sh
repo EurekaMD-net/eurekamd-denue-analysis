@@ -54,7 +54,7 @@ echo "[refresh-matviews] using container: $CONTAINER"
 # first failure stops the run and fails the unit. lock_timeout bounds the
 # wait behind a loader transaction that holds the MV.
 start=$(date +%s)
-docker exec -i "$CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres -d postgres <<'SQL'
+docker exec -i -u postgres "$CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres -d postgres <<'SQL'
 SET lock_timeout = '60s';
 
 -- ===== Cheap MVs first (sub-second each) =====
