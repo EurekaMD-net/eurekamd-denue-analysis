@@ -34,7 +34,7 @@ describe("runPsqlScript", () => {
       { input: string },
     ];
     expect(bin).toBe("docker");
-    expect(args.slice(0, 3)).toEqual(["exec", "-i", "supabase-db"]);
+    expect(args.slice(0, 5)).toEqual(["exec", "-i", "-u", "postgres", "supabase-db"]);
     expect(args).toContain("--single-transaction");
     expect(args.join(" ")).toContain("-v ON_ERROR_STOP=1");
     expect(args.slice(-2)).toEqual(["-f", "-"]);
@@ -372,7 +372,7 @@ describe("refresh-matviews.sh (audit #115)", () => {
   const sh = readFileSync(join(HERE, "refresh-matviews.sh"), "utf-8");
 
   it("runs psql with ON_ERROR_STOP so a failed REFRESH fails the unit", () => {
-    expect(sh).toMatch(/docker exec -i "\$CONTAINER" psql -v ON_ERROR_STOP=1 /);
+    expect(sh).toMatch(/docker exec -i -u postgres "\$CONTAINER" psql -v ON_ERROR_STOP=1 /);
   });
 
   it("sets lock_timeout before the first REFRESH", () => {

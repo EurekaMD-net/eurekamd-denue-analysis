@@ -122,10 +122,10 @@ systemctl restart denue-analyzer
 Read-only checks afterwards:
 
 ```
-docker exec supabase-db psql -U postgres -d postgres -qtA -c "SET default_transaction_read_only=on" -c "SET statement_timeout='15s'" -c "SET work_mem='16MB'" -c "SELECT COUNT(*), MIN(ano), MAX(ano), MIN(mes), MAX(mes) FROM sedatu_financiamientos_estado_grain_2026"
-docker exec supabase-db psql -U postgres -d postgres -qtA -c "SET default_transaction_read_only=on" -c "SET statement_timeout='15s'" -c "SET work_mem='16MB'" -c "SELECT COUNT(*), MIN(ano), MAX(ano), MIN(mes), MAX(mes) FROM cnbv_credito_estado_grain_2026"
-docker exec supabase-db psql -U postgres -d postgres -qtA -c "SET default_transaction_read_only=on" -c "SET statement_timeout='15s'" -c "SET work_mem='16MB'" -c "SELECT (SELECT string_agg(DISTINCT periodo, ',') FROM sedatu_financing_by_estado), (SELECT string_agg(DISTINCT periodo, ',') FROM cnbv_credito_by_estado)"
-docker exec supabase-db psql -U postgres -d postgres -qtA -c "SET default_transaction_read_only=on" -c "SET statement_timeout='15s'" -c "SET work_mem='16MB'" -c "SELECT relname, has_table_privilege('denue_sage', oid, 'SELECT') AS sage, has_table_privilege('trustr_app', oid, 'SELECT') AS trustr, has_table_privilege('anon', oid, 'SELECT') AS anon FROM pg_class WHERE relname ~ '^(sedatu_financiamientos|cnbv_credito).*_2026$' AND relkind IN ('r','v') ORDER BY 1"
+docker exec -u postgres supabase-db psql -U postgres -d postgres -qtA -c "SET default_transaction_read_only=on" -c "SET statement_timeout='15s'" -c "SET work_mem='16MB'" -c "SELECT COUNT(*), MIN(ano), MAX(ano), MIN(mes), MAX(mes) FROM sedatu_financiamientos_estado_grain_2026"
+docker exec -u postgres supabase-db psql -U postgres -d postgres -qtA -c "SET default_transaction_read_only=on" -c "SET statement_timeout='15s'" -c "SET work_mem='16MB'" -c "SELECT COUNT(*), MIN(ano), MAX(ano), MIN(mes), MAX(mes) FROM cnbv_credito_estado_grain_2026"
+docker exec -u postgres supabase-db psql -U postgres -d postgres -qtA -c "SET default_transaction_read_only=on" -c "SET statement_timeout='15s'" -c "SET work_mem='16MB'" -c "SELECT (SELECT string_agg(DISTINCT periodo, ',') FROM sedatu_financing_by_estado), (SELECT string_agg(DISTINCT periodo, ',') FROM cnbv_credito_by_estado)"
+docker exec -u postgres supabase-db psql -U postgres -d postgres -qtA -c "SET default_transaction_read_only=on" -c "SET statement_timeout='15s'" -c "SET work_mem='16MB'" -c "SELECT relname, has_table_privilege('denue_sage', oid, 'SELECT') AS sage, has_table_privilege('trustr_app', oid, 'SELECT') AS trustr, has_table_privilege('anon', oid, 'SELECT') AS anon FROM pg_class WHERE relname ~ '^(sedatu_financiamientos|cnbv_credito).*_2026$' AND relkind IN ('r','v') ORDER BY 1"
 ```
 
 Expect: ano 2026..2026 and mes 1..6 on both views; periodo `2025|2025`
@@ -141,7 +141,7 @@ again (check the body size), then:
 cd /root/claude/projects/data-intelligence/denue-data-analysis
 npx tsx --env-file=.env scripts/load-sedatu-financiamientos.ts --year=2026 --mv-source-year=2026 --force
 npx tsx --env-file=.env scripts/load-cnbv-credito.ts --year=2026 --mv-source-year=2026 --force
-docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql
+docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql
 systemctl restart denue-analyzer
 ```
 

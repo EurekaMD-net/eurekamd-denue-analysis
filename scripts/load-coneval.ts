@@ -326,6 +326,8 @@ export async function loadConeval(
       "docker",
       [
         "exec",
+        "-u",
+        "postgres",
         config.dbContainer,
         "psql",
         "-U",

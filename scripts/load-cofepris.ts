@@ -25,7 +25,7 @@
  *   python3 scripts/cofepris-pdf-to-csv.py raw/cofepris/cofepris_licencias_farmacias_1079227_2026-05.pdf raw/cofepris/cofepris_1079227_2026-05.csv
  *   python3 scripts/cofepris-geocode.py raw/cofepris/cofepris_1079227_2026-05.csv raw/cofepris/cofepris_1079227_2026-05_geocoded.csv
  *   npx tsx --env-file=.env scripts/load-cofepris.ts --csv-path=raw/cofepris/cofepris_1079227_2026-05_geocoded.csv [--force]
- *   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql   # only if needed, see below
+ *   docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql   # only if needed, see below
  *
  * The reload drops and recreates both views; postLoadGrants restores
  * denue_sage and denue_api from this checkout's sage-role.sql /
@@ -336,6 +336,8 @@ export async function loadCofepris(
       "docker",
       [
         "exec",
+        "-u",
+        "postgres",
         config.dbContainer,
         "psql",
         "-U",
@@ -375,6 +377,8 @@ export async function loadCofepris(
     "docker",
     [
       "exec",
+      "-u",
+      "postgres",
       config.dbContainer,
       "psql",
       "-U",
@@ -411,7 +415,7 @@ if (import.meta.url === `file://${process.argv[1]}` /* run directly */) {
         "  python3 scripts/cofepris-pdf-to-csv.py raw/cofepris/cofepris_licencias_farmacias_1079227_2026-05.pdf raw/cofepris/cofepris_1079227_2026-05.csv",
         "  python3 scripts/cofepris-geocode.py raw/cofepris/cofepris_1079227_2026-05.csv raw/cofepris/cofepris_1079227_2026-05_geocoded.csv",
         "  npx tsx --env-file=.env scripts/load-cofepris.ts --csv-path=raw/cofepris/cofepris_1079227_2026-05_geocoded.csv",
-        "  docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql   # only if a recreated view is missing from its allowlist (postLoadGrants restores denue_sage and denue_api)",
+        "  docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql   # only if a recreated view is missing from its allowlist (postLoadGrants restores denue_sage and denue_api)",
       ].join("\n") + "\n",
     );
     process.exit(2);

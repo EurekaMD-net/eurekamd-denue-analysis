@@ -306,6 +306,8 @@ export async function loadBienestarPadron(
       "docker",
       [
         "exec",
+        "-u",
+        "postgres",
         config.dbContainer,
         "psql",
         "-U",

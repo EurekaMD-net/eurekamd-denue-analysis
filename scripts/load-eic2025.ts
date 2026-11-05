@@ -6,7 +6,7 @@
  * Usage:
  *   npx tsx scripts/load-eic2025.ts --dry-run [--zip=<path>]
  *   npx tsx scripts/load-eic2025.ts --apply [--zip=<path>]
- *   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql   (only if a relation is missing from its allowlist)
+ *   docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql   (only if a relation is missing from its allowlist)
  *   npx tsx scripts/record-dataset-version.ts --dataset=eic_2025 ... --apply   (line printed at the end)
  *
  *   --zip      conjunto_de_datos_eic2025_105_csv.zip (default
@@ -79,7 +79,7 @@ export const STAGING_TABLE = `${RAW_TABLE}_staging`;
 export const CONTAINER_CSV = "/tmp/eic2025.csv";
 
 export const API_ROLE_LINE =
-  "docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql";
+  "docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql";
 export const LEDGER_LINE =
   'npx tsx scripts/record-dataset-version.ts --dataset=eic_2025 --edition=2025 --source="INEGI EIC 2025 datos abiertos (conjunto_de_datos_eic2025_105, pub. 2026-09-22)" --rows=13880 --apply';
 
@@ -592,7 +592,7 @@ export function prepareSource(zip: string): Prepared {
 function countOf(container: string, sql: string): number {
   const out = execFileSync(
     "docker",
-    ["exec", container, "psql", "-X", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "postgres", "-t", "-A", "-c", sql],
+    ["exec", "-u", "postgres", container, "psql", "-X", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "postgres", "-t", "-A", "-c", sql],
     { encoding: "utf-8", timeout: 60_000 },
   ).trim();
   const n = Number.parseInt(out, 10);

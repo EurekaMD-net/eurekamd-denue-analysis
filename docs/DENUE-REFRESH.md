@@ -213,7 +213,7 @@ bash ops/denue-stale-cleanup.sh apply   # reattach after a drop: tmux attach -t 
 
 ```bash
 zcat data/state/denue-stale-2026-09.rows.csv.gz \
-  | docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
+  | docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
       -c "\copy public.establecimientos FROM STDIN WITH (FORMAT csv, HEADER)"
 ```
 
@@ -228,7 +228,7 @@ rows:
 
 ```bash
 zcat data/state/denue-stale-2026-09.rows.csv.gz \
-  | docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
+  | docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
       -c "CREATE TEMP TABLE t (LIKE public.establecimientos)" \
       -c "\copy t FROM STDIN WITH (FORMAT csv, HEADER)" \
       -c "INSERT INTO public.establecimientos SELECT * FROM t WHERE NOT EXISTS (SELECT 1 FROM public.establecimientos e WHERE e.clee = t.clee)"

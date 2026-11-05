@@ -56,6 +56,8 @@ function dockerPsql(sql: string): string {
     [
       "exec",
       "-i",
+      "-u",
+      "postgres",
       CONTAINER,
       "psql",
       "-U",
@@ -193,6 +195,8 @@ async function main(): Promise<void> {
       "docker",
       [
         "exec",
+        "-u",
+        "postgres",
         CONTAINER,
         "psql",
         "-U",
@@ -260,6 +264,8 @@ async function main(): Promise<void> {
     [
       "exec",
       "-i",
+      "-u",
+      "postgres",
       CONTAINER,
       "psql",
       "-U",

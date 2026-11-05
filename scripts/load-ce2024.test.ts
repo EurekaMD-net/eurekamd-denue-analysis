@@ -216,6 +216,21 @@ describe("loadCe2024 reload (audit #145)", () => {
     }
   });
 
+  it("runs psql as OS user postgres (5a peer route) but the rm cleanup as the default user", async () => {
+    route();
+    await loadCe2024({ zipDir: "raw", dbContainer: "supabase-db" });
+    const calls = mockExec.mock.calls as Array<[string, string[], { input?: string }]>;
+    const psql = calls.filter((c) => c[0] === "docker" && c[1].includes("psql") && !c[1].includes("--single-transaction"));
+    expect(psql.length).toBeGreaterThanOrEqual(4); // 2 \copy + 2 counts
+    for (const c of psql) expect(c[1].slice(0, 4)).toEqual(["exec", "-u", "postgres", "supabase-db"]);
+    const rms = calls.filter((c) => c[0] === "docker" && c[1].includes("rm"));
+    expect(rms).toHaveLength(2);
+    for (const c of rms) {
+      expect(c[1].slice(0, 3)).toEqual(["exec", "supabase-db", "rm"]);
+      expect(c[1]).not.toContain("-u");
+    }
+  });
+
   it("rejects a state whose header has the same count but a different column order (audit #152)", async () => {
     // Same 16 columns, A111A and A131A swapped: positional \copy would load
     // one into the other silently.

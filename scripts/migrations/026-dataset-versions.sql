@@ -23,7 +23,7 @@
 -- anything live.
 --
 -- Apply:
---   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/026-dataset-versions.sql
+--   docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/026-dataset-versions.sql
 --
 -- Verify:
 --   SELECT dataset, edition, row_count, loaded_at FROM dataset_versions ORDER BY dataset;

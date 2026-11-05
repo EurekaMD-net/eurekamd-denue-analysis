@@ -22,7 +22,7 @@
 -- authenticated and trustr_app get nothing.
 --
 -- Idempotent (IF NOT EXISTS; the REFRESH re-runs). Apply:
---   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/021-summary-mvs.sql
+--   docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/021-summary-mvs.sql
 
 BEGIN;
 

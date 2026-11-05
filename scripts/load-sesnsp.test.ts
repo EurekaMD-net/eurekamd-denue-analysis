@@ -495,6 +495,23 @@ describe("loadSesnsp orchestration (audit #144)", () => {
     expect(rm).toBeDefined();
   });
 
+  it("runs the count psql as OS user postgres (5a peer route) but the rm cleanup as the default user", async () => {
+    stubAll();
+    await loadSesnsp({ rnidDir: "raw/sesnsp", dbContainer: "supabase-db" });
+    const calls = mockExec.mock.calls as Array<[string, string[]]>;
+    const counts = calls.filter(
+      (c) => c[0] === "docker" && (c[1] ?? []).includes("psql") && (c[1].at(-1) ?? "").includes("COUNT(*)"),
+    );
+    expect(counts.length).toBeGreaterThanOrEqual(2); // raw + long per variant
+    for (const c of counts) expect(c[1].slice(0, 4)).toEqual(["exec", "-u", "postgres", "supabase-db"]);
+    const rms = calls.filter((c) => c[0] === "docker" && (c[1] ?? []).includes("rm"));
+    expect(rms.length).toBeGreaterThanOrEqual(1);
+    for (const c of rms) {
+      expect(c[1].slice(0, 3)).toEqual(["exec", "supabase-db", "rm"]);
+      expect(c[1]).not.toContain("-u");
+    }
+  });
+
   it("prepares the CSV under bash with pipefail so an unzip/iconv failure is fatal (audit #149)", async () => {
     stubAll();
     await loadSesnsp({ rnidDir: "raw/sesnsp", dbContainer: "supabase-db" });

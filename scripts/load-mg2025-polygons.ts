@@ -8,7 +8,7 @@
  * Usage:
  *   npx tsx scripts/load-mg2025-polygons.ts --dry-run [--zip=<abs path>] [--layers=mun,ageb]
  *   npx tsx scripts/load-mg2025-polygons.ts [--zip=<abs path>] [--layers=mun,ageb] [--force]
- *   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql   (only if needed, see "Grants")
+ *   docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql   (only if needed, see "Grants")
  *
  *   --zip      the INEGI bundle 794551163061_s.zip (default
  *              raw/mg2025/794551163061_s.zip); its sha256 is checked first.
@@ -130,7 +130,7 @@ export const MG2025_ZIP_SHA256 =
 export const DEFAULT_ZIP = `raw/mg2025/${MG2025_ZIP_NAME}`;
 
 const API_ROLE_LINE =
-  "docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql";
+  "docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql";
 
 // ---------------------------------------------------------------------------
 // CLI parsing
@@ -621,7 +621,7 @@ function existingTables(container: string, specs: readonly LayerSpec[]): string[
   const out = execFileSync(
     "docker",
     [
-      "exec", container, "psql", "-X", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "postgres", "-t", "-A", "-c",
+      "exec", "-u", "postgres", container, "psql", "-X", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "postgres", "-t", "-A", "-c",
       `SELECT n FROM unnest(ARRAY[${list}]::text[]) AS n WHERE to_regclass('public.' || n) IS NOT NULL ORDER BY n;`,
     ],
     { encoding: "utf-8", timeout: 60_000 },
@@ -640,7 +640,7 @@ function rowCounts(container: string, specs: readonly LayerSpec[]): Map<string, 
   const sql = specs.map((s) => `SELECT '${s.table}', count(*) FROM public.${s.table}`).join(" UNION ALL ");
   const out = execFileSync(
     "docker",
-    ["exec", container, "psql", "-X", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "postgres", "-t", "-A", "-F", "|", "-c", `${sql};`],
+    ["exec", "-u", "postgres", container, "psql", "-X", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "postgres", "-t", "-A", "-F", "|", "-c", `${sql};`],
     { encoding: "utf-8", timeout: 60_000 },
   );
   const m = new Map<string, number>();
@@ -702,7 +702,7 @@ async function main(): Promise<void> {
 
   const psql = spawn(
     "docker",
-    ["exec", "-i", container, "psql", "-X", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "postgres", "-f", "-"],
+    ["exec", "-i", "-u", "postgres", container, "psql", "-X", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "postgres", "-f", "-"],
     { stdio: ["pipe", "inherit", "inherit"] },
   );
   const exited = new Promise<number>((res, rej) => {

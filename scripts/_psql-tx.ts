@@ -56,6 +56,8 @@ export function runPsqlScript(
     [
       "exec",
       "-i",
+      "-u",
+      "postgres",
       container,
       "psql",
       "-X",
@@ -120,6 +122,8 @@ export function existingRowCount(container: string, table: string): number {
       "docker",
       [
         "exec",
+        "-u",
+        "postgres",
         container,
         "psql",
         "-X",
@@ -217,6 +221,8 @@ export function assertRelationsExist(
     "docker",
     [
       "exec",
+      "-u",
+      "postgres",
       container,
       "psql",
       "-X",

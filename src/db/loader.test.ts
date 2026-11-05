@@ -671,8 +671,10 @@ describe("updateGeometry()", () => {
       { timeout?: number },
     ];
     expect(cmd).toBe("docker");
-    expect(args.slice(0, 3)).toEqual([
+    expect(args.slice(0, 5)).toEqual([
       "exec",
+      "-u",
+      "postgres",
       "denue-test-no-such-container",
       "psql",
     ]);

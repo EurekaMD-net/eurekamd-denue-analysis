@@ -12,7 +12,7 @@
 -- off-hours. Idempotent.
 --
 -- Apply:
---   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/009-trgm-index.sql
+--   docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/009-trgm-index.sql
 --
 -- Verify (expect Bitmap Index Scan on idx_estab_nombre_trgm, under 1 s):
 --   EXPLAIN (ANALYZE, BUFFERS) SELECT clee FROM establecimientos

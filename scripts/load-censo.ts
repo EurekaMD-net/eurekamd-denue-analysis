@@ -9,7 +9,7 @@
  *   #   https://www.inegi.org.mx/contenidos/programas/ccpv/2020/datosabiertos/iter/iter_00_cpv2020_csv.zip
  *   # Extract conjunto_de_datos_iter_00CSV20.csv somewhere, then:
  *   npx tsx --env-file=.env scripts/load-censo.ts --csv=/opt/data/iter/.../conjunto_de_datos_iter_00CSV20.csv
- *   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql   # only if needed, see below
+ *   docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql   # only if needed, see below
  *
  * The reload drops and recreates the censo views and municipios_2025;
  * postLoadGrants restores denue_sage and denue_api from this checkout's
@@ -213,6 +213,8 @@ export async function loadCenso(
       "docker",
       [
         "exec",
+        "-u",
+        "postgres",
         config.dbContainer,
         "psql",
         "-U",
@@ -255,7 +257,7 @@ if (isMain) {
     console.error(
       [
         "Usage: npx tsx scripts/load-censo.ts --csv=/path/to/conjunto_de_datos_iter_00CSV20.csv",
-        "Then:  docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql   # only if a recreated view is missing from its allowlist (postLoadGrants restores denue_sage and denue_api)",
+        "Then:  docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql   # only if a recreated view is missing from its allowlist (postLoadGrants restores denue_sage and denue_api)",
       ].join("\n"),
     );
     process.exit(1);
@@ -270,7 +272,7 @@ if (isMain) {
         `[load-censo] ✓ ${r.rows_loaded.toLocaleString()} ITER rows, ${r.municipios_count.toLocaleString()} municipios in ${(r.duration_ms / 1000).toFixed(1)}s`,
       );
       console.log(
-        "[load-censo] next: docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql   # only if a recreated view is missing from its allowlist (postLoadGrants restores denue_sage and denue_api from this checkout's sage-role.sql / api-role.sql)",
+        "[load-censo] next: docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql   # only if a recreated view is missing from its allowlist (postLoadGrants restores denue_sage and denue_api from this checkout's sage-role.sql / api-role.sql)",
       );
       process.exit(0);
     })

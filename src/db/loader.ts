@@ -361,6 +361,8 @@ export async function updateGeometry(
     "docker",
     [
       "exec",
+      "-u",
+      "postgres",
       container,
       "psql",
       "-X",

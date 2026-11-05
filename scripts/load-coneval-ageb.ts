@@ -291,6 +291,8 @@ export async function loadConevalAgeb(
       "docker",
       [
         "exec",
+        "-u",
+        "postgres",
         config.dbContainer,
         "psql",
         "-U",
@@ -327,6 +329,8 @@ export async function loadConevalAgeb(
     "docker",
     [
       "exec",
+      "-u",
+      "postgres",
       config.dbContainer,
       "psql",
       "-U",

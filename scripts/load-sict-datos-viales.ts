@@ -419,7 +419,7 @@ function dockerExec(container: string, args: string[]): string {
   if (!SAFE_CONTAINER_RE.test(container)) {
     throw new Error(`unsafe container name: ${container}`);
   }
-  return execFileSync("docker", ["exec", "-i", container, ...args], {
+  return execFileSync("docker", ["exec", "-i", "-u", "postgres", container, ...args], {
     encoding: "utf-8",
     maxBuffer: 64 * 1024 * 1024,
   });
@@ -433,7 +433,7 @@ function dockerExecStdin(
   if (!SAFE_CONTAINER_RE.test(container)) {
     throw new Error(`unsafe container name: ${container}`);
   }
-  return execFileSync("docker", ["exec", "-i", container, ...args], {
+  return execFileSync("docker", ["exec", "-i", "-u", "postgres", container, ...args], {
     encoding: "utf-8",
     input: stdin,
     maxBuffer: 64 * 1024 * 1024,

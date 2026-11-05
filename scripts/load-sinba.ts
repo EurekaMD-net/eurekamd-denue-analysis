@@ -321,6 +321,8 @@ export async function loadSinba(
       "docker",
       [
         "exec",
+        "-u",
+        "postgres",
         config.dbContainer,
         "psql",
         "-U",
@@ -349,6 +351,8 @@ export async function loadSinba(
     "docker",
     [
       "exec",
+      "-u",
+      "postgres",
       config.dbContainer,
       "psql",
       "-U",

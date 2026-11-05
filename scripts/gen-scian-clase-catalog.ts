@@ -59,6 +59,8 @@ for (let e = 1; e <= 32; e++) {
     "docker",
     [
       "exec",
+      "-u",
+      "postgres",
       container,
       "psql",
       "-X",

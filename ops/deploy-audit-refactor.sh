@@ -23,8 +23,8 @@ MAIN=/root/claude/projects/data-intelligence/denue-data-analysis
 M=$MAIN/scripts/migrations
 UNIT=denue-analyzer
 PORT=3030
-PSQL=(docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1)
-PSQL_RO=(docker exec supabase-db psql -U postgres -d postgres -qtA -c "SET default_transaction_read_only=on" -c "SET statement_timeout='20s'" -c)
+PSQL=(docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1)
+PSQL_RO=(docker exec -u postgres supabase-db psql -U postgres -d postgres -qtA -c "SET default_transaction_read_only=on" -c "SET statement_timeout='20s'" -c)
 
 log()  { printf '\n\033[1;34m== %s\033[0m\n' "$*"; }
 ok()   { printf '\033[1;32mOK\033[0m  %s\n' "$*"; }
@@ -110,7 +110,7 @@ phase_deploy() {
   sqlf "$M/021-summary-mvs.sql"
   sqlf "$M/002-grants-lockdown.sql"
   log "P06 index (optional, CONCURRENTLY)"
-  docker exec supabase-db psql -U postgres -d postgres -c "CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_ageb_polygons_ent_mun ON ageb_polygons (cve_ent, cve_mun)"
+  docker exec -u postgres supabase-db psql -U postgres -d postgres -c "CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_ageb_polygons_ent_mun ON ageb_polygons (cve_ent, cve_mun)"
   if [[ $hold_heavy -eq 1 ]]; then
     echo "HELD (--hold-heavy): 009, 014, 020. Run them later in this order: $0 heavy"
   else

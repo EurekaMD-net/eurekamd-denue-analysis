@@ -76,6 +76,8 @@ describe("analyze.ts refresh-views", () => {
     ]);
     expect(calls[0]).toEqual([
       "exec",
+      "-u",
+      "postgres",
       "supabase-db",
       "psql",
       "-U",

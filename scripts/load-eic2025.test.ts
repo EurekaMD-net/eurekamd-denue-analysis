@@ -382,7 +382,7 @@ describe("assertionSql", () => {
 describe("hand-off lines", () => {
   it("prints api-role.sql and the ledger line but never writes the ledger itself", () => {
     expect(API_ROLE_LINE).toBe(
-      "docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql",
+      "docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql",
     );
     expect(LEDGER_LINE).toBe(
       'npx tsx scripts/record-dataset-version.ts --dataset=eic_2025 --edition=2025 --source="INEGI EIC 2025 datos abiertos (conjunto_de_datos_eic2025_105, pub. 2026-09-22)" --rows=13880 --apply',

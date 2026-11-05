@@ -31,7 +31,7 @@
 -- after the establecimientos compaction (P17), off-hours: the covering index
 -- and the VACUUM each read the whole establecimientos heap. Idempotent.
 --
---   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/020-indexes.sql
+--   docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/020-indexes.sql
 --
 -- If a run is interrupted mid-build, a CONCURRENTLY index can be left INVALID
 -- and IF NOT EXISTS would then skip it; the validity guard below stops the

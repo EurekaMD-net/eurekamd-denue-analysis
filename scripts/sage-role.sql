@@ -11,7 +11,7 @@
 --     establecimientos at runtime, slow), any *_raw table.
 --   * Re-run-safe: every GRANT/REVOKE is idempotent.
 --
--- Run via: docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/sage-role.sql
+-- Run via: docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/sage-role.sql
 
 \set ON_ERROR_STOP on
 

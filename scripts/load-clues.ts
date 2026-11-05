@@ -272,6 +272,8 @@ export async function loadClues(
       "docker",
       [
         "exec",
+        "-u",
+        "postgres",
         config.dbContainer,
         "psql",
         "-U",

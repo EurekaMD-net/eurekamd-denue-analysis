@@ -21,7 +21,7 @@
 -- script, and make whatever script re-creates it re-grant SELECT to
 -- denue_api (DROP + CREATE loses the ACL).
 --
--- Run via: docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql
+-- Run via: docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/api-role.sql
 
 \set ON_ERROR_STOP on
 

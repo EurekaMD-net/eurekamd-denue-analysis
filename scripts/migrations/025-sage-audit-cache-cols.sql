@@ -11,7 +11,7 @@
 -- metadata-only change; the ACCESS EXCLUSIVE lock is momentary.
 --
 -- Apply:
---   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/025-sage-audit-cache-cols.sql
+--   docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/025-sage-audit-cache-cols.sql
 --
 -- Verify:
 --   SELECT column_name FROM information_schema.columns

@@ -183,7 +183,7 @@ if (command === "sector-summary") {
       // CONCURRENTLY allows reads during refresh; requires a UNIQUE INDEX (we have one)
       execFileSync(
         "docker",
-        ["exec", container, "psql", "-U", "postgres", "-d", "postgres", "-c", `REFRESH MATERIALIZED VIEW CONCURRENTLY ${view};`],
+        ["exec", "-u", "postgres", container, "psql", "-U", "postgres", "-d", "postgres", "-c", `REFRESH MATERIALIZED VIEW CONCURRENTLY ${view};`],
         { encoding: "utf-8", stdio: ["ignore", "pipe", "pipe"] },
       );
       console.log("✅");
@@ -195,7 +195,7 @@ if (command === "sector-summary") {
         process.stdout.write("(first refresh, no concurrency)... ");
         execFileSync(
           "docker",
-          ["exec", container, "psql", "-U", "postgres", "-d", "postgres", "-c", `REFRESH MATERIALIZED VIEW ${view};`],
+          ["exec", "-u", "postgres", container, "psql", "-U", "postgres", "-d", "postgres", "-c", `REFRESH MATERIALIZED VIEW ${view};`],
           { encoding: "utf-8" },
         );
         console.log("✅");

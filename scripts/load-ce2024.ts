@@ -83,8 +83,10 @@ function dockerExec(
   container: string,
   args: string[],
   timeoutMs: number,
+  user?: string,
 ): string {
-  return execFileSync("docker", ["exec", container, ...args], {
+  const asUser = user === undefined ? [] : ["-u", user];
+  return execFileSync("docker", ["exec", ...asUser, container, ...args], {
     encoding: "utf-8",
     timeout: timeoutMs,
     maxBuffer: 100 * 1024 * 1024,
@@ -391,6 +393,7 @@ ${cols.map((c) => `  ${c} TEXT`).join(",\n")}
             `\\copy ce2024_raw_staging FROM '${containerPath}' WITH (FORMAT csv, HEADER true)`,
           ],
           10 * 60_000,
+          "postgres",
         );
       } finally {
         try {
@@ -410,6 +413,7 @@ ${cols.map((c) => `  ${c} TEXT`).join(",\n")}
         config.dbContainer,
         ["psql", "-U", "postgres", "-d", "postgres", "-t", "-A", "-c", sql],
         60_000,
+        "postgres",
       ).trim();
       const n = parseInt(r, 10);
       if (!Number.isFinite(n)) {

@@ -20,8 +20,8 @@ MV=mv_mortalidad_municipal_yearly
 
 cd "$REPO"
 npx tsx -e 'import("./scripts/_psql-tx.ts").then(m => process.stdout.write(["DROP MATERIALIZED VIEW IF EXISTS mv_mortalidad_municipal_yearly;", m.perfMatviewSql("mv_mortalidad_municipal_yearly"), m.postLoadGrants(["mv_mortalidad_municipal_yearly"]), "GRANT SELECT ON mv_mortalidad_municipal_yearly TO denue_api;", ""].join("\n")))' \
-  | docker exec -i supabase-db psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 --single-transaction -f -
+  | docker exec -i -u postgres supabase-db psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 --single-transaction -f -
 
-docker exec supabase-db psql -U postgres -d postgres -qtA \
+docker exec -u postgres supabase-db psql -U postgres -d postgres -qtA \
   -c "SELECT COUNT(*) FILTER (WHERE ano = 9999) || '|' || COUNT(*) FROM $MV" \
   -c "SELECT relacl FROM pg_class WHERE relname = '$MV'"

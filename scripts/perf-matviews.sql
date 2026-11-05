@@ -1,7 +1,7 @@
 -- Performance materialized views for /analytics/* endpoints.
 --
 -- Run once after pipeline + censo + coneval loads complete:
---   docker exec -i supabase-db psql -U postgres -d postgres < scripts/perf-matviews.sql
+--   docker exec -i -u postgres supabase-db psql -U postgres -d postgres < scripts/perf-matviews.sql
 --
 -- Refresh on every DENUE pipeline reload:
 --   REFRESH MATERIALIZED VIEW mv_sector_grade_matrix;

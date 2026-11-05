@@ -12,7 +12,7 @@
  *   2. Right after it, before anything else: ogr2ogr creates the table under
  *      Supabase's default ACL (anon/authenticated/trustr_app get full write
  *      through public PostgREST, audit #111), so strip it again:
- *        docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
+ *        docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
  *          -f - < scripts/migrations/002-grants-lockdown.sql
  *      (for one table: ALTER TABLE ageb_polygons OWNER TO postgres;
  *       REVOKE ALL ON ageb_polygons FROM anon, authenticated, trustr_app;)
@@ -111,6 +111,8 @@ export async function backfillAgeb(
     "docker",
     [
       "exec",
+      "-u",
+      "postgres",
       config.dbContainer,
       "psql",
       "-U",

@@ -32,7 +32,7 @@
 -- only: no lock on anything live beyond the catalog.
 --
 -- Apply:
---   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/027-municipio-bridge-2025.sql
+--   docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/027-municipio-bridge-2025.sql
 --
 -- Verify:
 --   SELECT count(*), count(DISTINCT cve_mun), count(*) FILTER (WHERE is_new_2025) FROM municipios_2025;

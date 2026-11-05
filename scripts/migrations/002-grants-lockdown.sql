@@ -29,7 +29,7 @@
 --
 -- Idempotent. Apply as the operator:
 --
---   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/002-grants-lockdown.sql
+--   docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/002-grants-lockdown.sql
 
 BEGIN;
 

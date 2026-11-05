@@ -7,7 +7,7 @@
 --                      prompt, output, usage, latency, model. Op-readable
 --                      only — NOT exposed via API. Cost telemetry.
 --
--- Run via: docker exec -i supabase-db psql -U postgres -d postgres < scripts/sage-tables.sql
+-- Run via: docker exec -i -u postgres supabase-db psql -U postgres -d postgres < scripts/sage-tables.sql
 
 \set ON_ERROR_STOP on
 

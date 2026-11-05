@@ -42,7 +42,7 @@ TIMER=denue-matview-refresh.timer
 BUSY_RE='(VACUUM|UPDATE (public\.)?establecimientos|REFRESH MATERIALIZED)'
 # One env mechanism everywhere: tsx --env-file (pipeline.ts also parses .env itself). No EnvironmentFile=.
 TSX=("$REPO/node_modules/.bin/tsx" --env-file="$REPO/.env")
-PSQL=(docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1)
+PSQL=(docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1)
 
 log()  { printf '\n\033[1;34m== %s\033[0m\n' "$*"; }
 ok()   { printf '\033[1;32mOK\033[0m  %s\n' "$*"; }
@@ -51,7 +51,7 @@ die()  { printf '\033[1;31mFAIL\033[0m %s\n' "$*" >&2; exit 1; }
 ask()  { local a; read -r -p "$* [y/N] " a; [[ $a == y || $a == Y ]] || die "aborted by operator"; }
 wlog() { printf '[denue-refresh %s] %s\n' "$(date -u +%FT%TZ)" "$*"; }
 # Read-only query; RO_TIMEOUT overrides the 20s default for full-table counts.
-ro()   { docker exec supabase-db psql -U postgres -d postgres -qtA -c "SET default_transaction_read_only=on" -c "SET statement_timeout='${RO_TIMEOUT:-20s}'" -c "$1"; }
+ro()   { docker exec -u postgres supabase-db psql -U postgres -d postgres -qtA -c "SET default_transaction_read_only=on" -c "SET statement_timeout='${RO_TIMEOUT:-20s}'" -c "$1"; }
 
 env_has() { grep -qE "^[[:space:]]*$1=[\"']?[^\"'[:space:]]" "$REPO/.env"; }
 env_val() { grep -E "^[[:space:]]*$1=" "$REPO/.env" | tail -1 | cut -d= -f2- | sed -E "s/^[[:space:]]*[\"']?//; s/[\"']?[[:space:]]*$//"; }

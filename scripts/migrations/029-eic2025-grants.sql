@@ -17,7 +17,7 @@
 -- denue_sage roles must exist (scripts/api-role.sql, scripts/sage-role.sql).
 -- Apply as the operator:
 --
---   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/029-eic2025-grants.sql
+--   docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/029-eic2025-grants.sql
 
 \set ON_ERROR_STOP on
 

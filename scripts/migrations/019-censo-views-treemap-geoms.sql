@@ -25,7 +25,7 @@
 -- first and keep this file in sync.
 --
 -- Idempotent. Apply:
---   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/019-censo-views-treemap-geoms.sql
+--   docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/019-censo-views-treemap-geoms.sql
 
 BEGIN;
 

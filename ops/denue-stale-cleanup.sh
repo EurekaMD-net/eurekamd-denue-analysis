@@ -28,7 +28,7 @@ LEDGER=$STATE_DIR/denue-stale-$RUN_TAG.cleanup.json
 MIN_FREE_GB=5
 TIMER=denue-matview-refresh.timer
 BUSY_RE='(establecimientos|REFRESH MATERIALIZED)'
-PSQL=(docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1)
+PSQL=(docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1)
 
 log()  { printf '\n\033[1;34m== %s\033[0m\n' "$*"; }
 ok()   { printf '\033[1;32mOK\033[0m  %s\n' "$*"; }
@@ -36,7 +36,7 @@ die()  { printf '\033[1;31mFAIL\033[0m %s\n' "$*" >&2; exit 1; }
 ask()  { local a; read -r -p "$* [y/N] " a; [[ $a == y || $a == Y ]] || die "aborted by operator"; }
 clog() { printf '[denue-stale-cleanup %s] %s\n' "$(date -u +%FT%TZ)" "$*" | tee -a "$CLOG"; }
 # Read-only query; RO_TIMEOUT overrides the 20s default.
-ro()   { docker exec supabase-db psql -U postgres -d postgres -qtA -c "SET default_transaction_read_only=on" -c "SET statement_timeout='${RO_TIMEOUT:-20s}'" -c "$1"; }
+ro()   { docker exec -u postgres supabase-db psql -U postgres -d postgres -qtA -c "SET default_transaction_read_only=on" -c "SET statement_timeout='${RO_TIMEOUT:-20s}'" -c "$1"; }
 base_get() { if [[ -f $BASE ]]; then jq -r "$1 // empty" "$BASE"; fi; }
 ledger_set() { local t; t=$(mktemp "$LEDGER.XXXX"); jq "$@" "$LEDGER" > "$t" || { rm -f "$t"; die "jq failed updating $LEDGER"; }; mv "$t" "$LEDGER"; }
 # CSV records (quoted fields may hold newlines: a record ends where the running quote count is even), minus the header.

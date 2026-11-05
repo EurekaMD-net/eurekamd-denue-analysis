@@ -106,7 +106,7 @@ describe("ops/denue-refresh.sh area_geo_rekey post-step", () => {
     expect(SH).toMatch(
       /step_area_geo_rekey\(\) \{ "\$\{PSQL\[@\]\}" -f - < "\$REPO\/scripts\/rekey-stray-area-geo\.sql"; \}/,
     );
-    expect(SH).toMatch(/PSQL=\(docker exec -i supabase-db psql [^)]*-v ON_ERROR_STOP=1\)/);
+    expect(SH).toMatch(/PSQL=\(docker exec -i -u postgres supabase-db psql [^)]*-v ON_ERROR_STOP=1\)/);
   });
 
   it("registers it after ageb_backfill and before vacuum", () => {

@@ -9,7 +9,7 @@
 -- Apply BEFORE 014-estab-scian-municipio-backfill.sql (the backfill refuses
 -- to run until this trigger is in place). Idempotent.
 --
---   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/014-estab-updated-at-trigger.sql
+--   docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/014-estab-updated-at-trigger.sql
 
 BEGIN;
 

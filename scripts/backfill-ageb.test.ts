@@ -57,7 +57,7 @@ describe("backfillAgeb", () => {
     expect(mockExec).toHaveBeenCalledOnce();
     const argList = mockExec.mock.calls[0]?.[1] as string[];
     expect(argList[0]).toBe("exec");
-    expect(argList[1]).toBe("test-supabase-db");
+    expect(argList.slice(1, 4)).toEqual(["-u", "postgres", "test-supabase-db"]);
     expect(argList).toContain("psql");
     const sql = argList[argList.length - 1] ?? "";
     expect(sql).toMatch(/ST_Contains/);

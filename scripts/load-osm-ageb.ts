@@ -438,6 +438,8 @@ export async function loadOsmAgeb(
       [
         "exec",
         "-i",
+        "-u",
+        "postgres",
         config.dbContainer,
         "psql",
         "-U",
@@ -471,6 +473,8 @@ export async function loadOsmAgeb(
       "docker",
       [
         "exec",
+        "-u",
+        "postgres",
         config.dbContainer,
         "psql",
         "-U",

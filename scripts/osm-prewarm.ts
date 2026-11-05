@@ -18,8 +18,9 @@
  * Municipios whose lock is held by a running extraction (the API or
  * another prewarm) are logged and skipped.
  *
- * Reads mun_polygons_2025 read-only as the postgres role (operator tool, like
- * the scripts/load-* loaders), so it needs no denue_api grant. Never
+ * Reads mun_polygons_2025 read-only as the runner's default denue_api role,
+ * the same login the API's street-geometry handler uses (SELECT grant in
+ * scripts/api-role.sql and migrations/028-mg2025-polygons-grants.sql). Never
  * downloads anything.
  */
 
@@ -40,7 +41,6 @@ import {
 
 const DB = {
   container: process.env["SUPABASE_DB_CONTAINER"] ?? "supabase-db",
-  user: "postgres",
 };
 
 export type PrewarmArgs =

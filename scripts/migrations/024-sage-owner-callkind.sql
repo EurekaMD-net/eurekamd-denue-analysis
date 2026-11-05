@@ -15,7 +15,7 @@
 -- tiny, so the ACCESS EXCLUSIVE locks are momentary.
 --
 -- Apply:
---   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/024-sage-owner-callkind.sql
+--   docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/024-sage-owner-callkind.sql
 --
 -- Verify:
 --   SELECT column_name FROM information_schema.columns

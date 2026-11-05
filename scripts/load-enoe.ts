@@ -357,6 +357,8 @@ export async function loadEnoe(
         "docker",
         [
           "exec",
+          "-u",
+          "postgres",
           config.dbContainer,
           "psql",
           "-U",
@@ -393,6 +395,8 @@ export async function loadEnoe(
       "docker",
       [
         "exec",
+        "-u",
+        "postgres",
         config.dbContainer,
         "psql",
         "-U",

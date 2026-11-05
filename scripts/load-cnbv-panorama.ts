@@ -813,6 +813,8 @@ function countRows(container: string, sql: string): number {
     "docker",
     [
       "exec",
+      "-u",
+      "postgres",
       container,
       "psql",
       "-U",

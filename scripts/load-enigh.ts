@@ -443,6 +443,8 @@ export async function loadEnigh(
       "docker",
       [
         "exec",
+        "-u",
+        "postgres",
         config.dbContainer,
         "psql",
         "-U",

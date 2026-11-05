@@ -369,6 +369,8 @@ export async function loadEdr(config: LoadEdrConfig): Promise<LoadEdrResult> {
       "docker",
       [
         "exec",
+        "-u",
+        "postgres",
         config.dbContainer,
         "psql",
         "-U",

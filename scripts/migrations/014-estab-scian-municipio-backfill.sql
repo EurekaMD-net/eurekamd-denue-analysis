@@ -25,7 +25,7 @@
 -- Afterwards: ./scripts/refresh-matviews.sh (the sector/rama/clase MVs read
 -- these columns). The dead tuples are compacted by a later maintenance step.
 --
---   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/014-estab-scian-municipio-backfill.sql
+--   docker exec -i -u postgres supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < scripts/migrations/014-estab-scian-municipio-backfill.sql
 
 \set ON_ERROR_STOP on
 SET statement_timeout = 0;

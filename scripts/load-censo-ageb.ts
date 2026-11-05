@@ -379,6 +379,8 @@ export async function loadCensoAgeb(
       "docker",
       [
         "exec",
+        "-u",
+        "postgres",
         config.dbContainer,
         "psql",
         "-U",

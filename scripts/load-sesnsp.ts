@@ -409,8 +409,10 @@ function dockerExec(
   container: string,
   args: string[],
   timeoutMs: number,
+  user?: string,
 ): string {
-  return execFileSync("docker", ["exec", container, ...args], {
+  const asUser = user === undefined ? [] : ["-u", user];
+  return execFileSync("docker", ["exec", ...asUser, container, ...args], {
     encoding: "utf-8",
     timeout: timeoutMs,
     maxBuffer: 50 * 1024 * 1024,
@@ -672,6 +674,7 @@ export async function loadSesnsp(
           config.dbContainer,
           ["psql", "-U", "postgres", "-d", "postgres", "-t", "-A", "-c", sql],
           60_000,
+          "postgres",
         ).trim();
         const n = parseInt(r, 10);
         if (!Number.isFinite(n)) {

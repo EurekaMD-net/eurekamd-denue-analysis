@@ -1,7 +1,7 @@
 -- v0.2.10 — Censo 2020 wider variable surface + locality grain.
 --
 -- Apply once after Censo ITER is loaded:
---   docker exec -i supabase-db psql -U postgres -d postgres < scripts/migrate-censo-views.sql
+--   docker exec -i -u postgres supabase-db psql -U postgres -d postgres < scripts/migrate-censo-views.sql
 -- scripts/load-censo.ts re-runs this file inside its reload transaction
 -- (audit #144), so keep it free of BEGIN/COMMIT and psql meta-commands.
 --
