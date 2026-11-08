@@ -146,7 +146,15 @@ phase_cutover() {
   ok "restart healthy"
 
   log "step 8: web build, re-arm the timer"
-  (cd "$MAIN/web" && npm run build)
+  # The anon key is injected from the stack env, never committed (supabase.ts has no
+  # fallback since the 2026-11-08 rotation). Never echo it; filter it out of the build log.
+  local anon role
+  anon=$({ grep -E '^ANON_KEY=' /opt/supabase/.env || true; } | head -1 | cut -d= -f2- | tr -d '"'"'"' \r')
+  [[ -n $anon ]] || die "ANON_KEY missing in /opt/supabase/.env"
+  role=$(cut -d. -f2 <<<"$anon" | tr '_-' '/+' | awk '{ while (length($0) % 4) $0 = $0 "="; print }' | base64 -d 2>/dev/null | grep -oE '"role" *: *"[a-z_]+"' | grep -oE '"[a-z_]+"$' || true)
+  [[ $role == '"anon"' ]] || die "ANON_KEY in /opt/supabase/.env is not role=anon (got ${role:-none}); refusing to bundle it"
+  (cd "$MAIN/web" && umask 022 && VITE_SUPABASE_URL=https://db.mycommit.net VITE_SUPABASE_ANON_KEY="$anon" npm run build 2>&1 | { grep -vE 'eyJ' || true; }) || die "web build failed"
+  unset anon
   systemctl start denue-matview-refresh.timer
   ok "web built, timer armed"
 
@@ -281,7 +289,8 @@ step 10 #110 durable fix: (a) move the key notify_jarvis() sends out of app.serv
         (b) ALTER DATABASE postgres RESET app.service_role_key, (c) rotate JWT_SECRET/ANON_KEY/
         SERVICE_ROLE_KEY in /opt/supabase/.env with EVERY app owner on db.mycommit.net.
         Full text: $MAIN/docs/DEPLOY-2026-09-26-AUDIT-REFACTOR.md, "Step 10".
-Rollback (code only): cd $MAIN && git reset --hard $BASE_SHA && systemctl restart $UNIT && cd web && npm run build
+Rollback (code only): cd $MAIN && git reset --hard $BASE_SHA && systemctl restart $UNIT && cd web && k="\$(grep -E '^ANON_KEY=' /opt/supabase/.env | head -1 | cut -d= -f2- | tr -d '"'"'"' \r')" && [ -n "\$k" ] && VITE_SUPABASE_URL=https://db.mycommit.net VITE_SUPABASE_ANON_KEY="\$k" npm run build
+        A rollback to a pre-2026-11-08 commit restores a dead hard-coded anon key and a vite.config.ts without the build guard, so the env-injected build with the [ -n ] check is still required.
 =======================================================================
 EOF
 }

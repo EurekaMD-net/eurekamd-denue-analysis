@@ -1,8 +1,49 @@
-import { defineConfig } from "vite";
+/// <reference types="vitest" />
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
+// supabase.ts has no committed anon key (rotation 2026-11-08) and throws
+// at load without one, so a build without VITE_SUPABASE_ANON_KEY would
+// ship a white screen. Fail the build instead, and refuse any key whose
+// JWT payload is not role=anon. Never put the key in a message.
+function requireAnonKey(): Plugin {
+  return {
+    name: "require-supabase-anon-key",
+    config(_, { command, mode }) {
+      if (command !== "build") return;
+      const key =
+        process.env["VITE_SUPABASE_ANON_KEY"] ??
+        loadEnv(mode, process.cwd(), "VITE_")["VITE_SUPABASE_ANON_KEY"];
+      if (!key) {
+        throw new Error(
+          "VITE_SUPABASE_ANON_KEY is missing or empty: build with the anon key from the stack env (see ops/deploy-audit-refactor.sh step 8).",
+        );
+      }
+      let role: unknown;
+      try {
+        const payload = JSON.parse(
+          Buffer.from(key.split(".")[1] ?? "", "base64url").toString("utf8"),
+        ) as { role?: unknown };
+        role = payload.role;
+      } catch {
+        role = undefined;
+      }
+      if (role !== "anon") {
+        throw new Error(
+          "VITE_SUPABASE_ANON_KEY is not a role=anon JWT: refusing to bundle it (see ops/deploy-audit-refactor.sh step 8).",
+        );
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), requireAnonKey()],
+  test: {
+    // supabase.ts throws at load without a key; tests that reach it
+    // through store.ts without mocking it need a placeholder.
+    env: { VITE_SUPABASE_ANON_KEY: "test-anon-key" },
+  },
   server: {
     port: 5173,
     strictPort: true,

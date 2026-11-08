@@ -10,11 +10,11 @@
 # Prereqs:
 #   - DNS A record: uncharted.eurekamd.cloud → <VPS_PUBLIC_IP>
 #   - Backend running on localhost:3030 (`scripts/serve.ts`, tmux session `denue-api`)
-#   - dist/ built via `cd web && npm run build`
+#   - dist/ built via `cd web && npm run build` (needs VITE_SUPABASE_ANON_KEY from the stack env; see ops/deploy-audit-refactor.sh step 8)
 
 # DENUE Analyzer — production dist/ + Hono backend on uncharted.eurekamd.cloud
 # /api/* strips the prefix and proxies to Hono routes mounted at root.
-# Static assets served from dist/ (built via `cd web && npm run build`),
+# Static assets served from dist/ (built via `cd web && npm run build`, with VITE_SUPABASE_ANON_KEY set; see deploy script step 8),
 # with SPA fallback to /index.html for client-side routing.
 # Audit P3-perf C fix (2026-05-04): switched from Vite dev (~1500 module
 # fetches per cold load) to dist/ (single chunk + lazy MapMode chunk).

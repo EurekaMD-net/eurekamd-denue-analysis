@@ -153,7 +153,7 @@ cd /root/claude/projects/data-intelligence/denue-data-analysis && git merge --ff
 rm -rf /root/claude/projects/data-intelligence/denue-data-analysis/dist
 ```
 
-Rollback (code): `cd /root/claude/projects/data-intelligence/denue-data-analysis && git reset --hard 047c848 && systemctl restart denue-analyzer && cd web && npm run build`.
+Rollback (code): `cd /root/claude/projects/data-intelligence/denue-data-analysis && git reset --hard 047c848 && systemctl restart denue-analyzer && cd web && k="$(grep -E '^ANON_KEY=' /opt/supabase/.env | head -1 | cut -d= -f2- | tr -d '"'"'"' \r')" && [ -n "$k" ] && VITE_SUPABASE_URL=https://db.mycommit.net VITE_SUPABASE_ANON_KEY="$k" npm run build`. A rollback to a pre-2026-11-08 commit restores a dead hard-coded anon key and a `vite.config.ts` without the build guard, so the env-injected build with the `[ -n "$k" ]` check is still required.
 The migrations below add roles, relations, columns and indexes. Beyond
 that they revoke public-role grants (002), make `denue_sage` LOGIN and
 drop only redundant or 0-scan indexes (020). None of them removes
@@ -278,7 +278,7 @@ The backend (P08 grain=ageb 400, P10 cluster contract) and the SPA (P05,
 P10-web) must go live together, so build right after the restart.
 
 ```
-cd /root/claude/projects/data-intelligence/denue-data-analysis/web && npm run build
+cd /root/claude/projects/data-intelligence/denue-data-analysis/web && VITE_SUPABASE_URL=https://db.mycommit.net VITE_SUPABASE_ANON_KEY="$(grep -E '^ANON_KEY=' /opt/supabase/.env | head -1 | cut -d= -f2- | tr -d '"'"'"' \r')" npm run build
 systemctl start denue-matview-refresh.timer
 ```
 
@@ -383,14 +383,14 @@ three:
   request with a user bearer gets 401.
 - `.env` `SUPABASE_SERVICE_KEY` = the new `SERVICE_ROLE_KEY`.
 - The web anon key = the new `ANON_KEY`. Vite bakes it in at build time
-  (`web/src/lib/supabase.ts`: `VITE_SUPABASE_ANON_KEY`, else
-  `DEFAULT_SUPABASE_ANON_KEY`), so while it is stale GoTrue rejects the
-  SPA's login and refresh calls. Update `DEFAULT_SUPABASE_ANON_KEY` in a
-  commit (a build-time `VITE_SUPABASE_ANON_KEY` would have to be repeated
-  on every later build), then rebuild.
+  from `VITE_SUPABASE_ANON_KEY` only (`web/src/lib/supabase.ts` has no
+  committed fallback since 2026-11-08 and throws at load without it), so
+  while it is stale GoTrue rejects the SPA's login and refresh calls.
+  Never commit the key: rebuild with it read from `/opt/supabase/.env`
+  (deploy script step 8).
 
 ```
-cd /root/claude/projects/data-intelligence/denue-data-analysis && systemctl restart denue-analyzer && sleep 20 && systemctl is-active denue-analyzer && cd web && npm run build
+cd /root/claude/projects/data-intelligence/denue-data-analysis && systemctl restart denue-analyzer && sleep 20 && systemctl is-active denue-analyzer && cd web && VITE_SUPABASE_URL=https://db.mycommit.net VITE_SUPABASE_ANON_KEY="$(grep -E '^ANON_KEY=' /opt/supabase/.env | head -1 | cut -d= -f2- | tr -d '"'"'"' \r')" npm run build
 ```
 
 Then re-run the P01 and P03 checks in step 11.
